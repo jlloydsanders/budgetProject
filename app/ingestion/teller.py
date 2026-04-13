@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from sqlalchemy.orm import Session
 from app.database import SessionLocal
-from app.models.transaction import Account, Transaction
+from app.models.transaction import Account, Transaction, TransactionCategory
 
 # ── Paths ────────────────────────────────────────────────────────────────────
 ROOT = Path(__file__).parent.parent.parent
@@ -158,11 +158,6 @@ def upsert_account(db: Session, raw: dict, institution: str, nicknames: dict) ->
 
 
 def upsert_transaction(db: Session, raw: dict, account_id: int) -> bool:
-    """
-    Insert transaction if not already present.
-    Skips transactions already handled by reconcile_pending.
-    Returns True if new record was inserted.
-    """
     exists = db.query(Transaction).filter_by(
         teller_transaction_id=raw["id"]
     ).first()
@@ -173,6 +168,7 @@ def upsert_transaction(db: Session, raw: dict, account_id: int) -> bool:
     details      = raw.get("details") or {}
     counterparty = details.get("counterparty") or {}
     merchant_name = counterparty.get("name")
+    teller_category = details.get("category")
 
     tx = Transaction(
         teller_transaction_id=raw["id"],
@@ -186,6 +182,18 @@ def upsert_transaction(db: Session, raw: dict, account_id: int) -> bool:
         dropped=False,
     )
     db.add(tx)
+    db.flush()  # get tx.id before inserting category
+
+    if teller_category:
+        cat = TransactionCategory(
+            transaction_id=tx.id,
+            category=teller_category,
+            amount=float(raw["amount"]),
+            ai_suggested=False,
+            confirmed_by_user=False,
+        )
+        db.add(cat)
+
     return True
 
 
