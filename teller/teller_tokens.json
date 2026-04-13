@@ -1,0 +1,17 @@
+[
+  {
+    "institution": "Huntington",
+    "enrollment_id": "enr_pqdr6d69b572k1h1sm000",
+    "access_token": "token_p5eor42bkjfi544bqe6w7vcw4y",
+    "account_nicknames": {
+      "3984": "Parent Checking",
+      "2410": "Parent Savings"
+    }
+  },
+  {
+    "institution": "Chase",
+    "enrollment_id": "enr_pqdr6d69b572k1h1sm000",
+    "access_token": "token_jjq2xznmz32eve65ilipdxmcru",
+    "account_nicknames": {}
+  }
+]
